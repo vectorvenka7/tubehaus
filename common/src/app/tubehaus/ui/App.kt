@@ -437,7 +437,7 @@ internal fun Shell(app: AppState) {
                   // surface shouldn't be see-through or moving while it starts)
                   val move = remember { app.lastMove }
                   val shown = remember { Animatable(if (cur is Screen.Watch || cur is Screen.Shorts) 1f else 0f) }
-                  LaunchedEffect(Unit) { shown.animateTo(1f, if (move == 0) tween(400, easing = Motion.out) else tween(Motion.MEDIUM, easing = Motion.emphasizedIn)) }
+                  LaunchedEffect(Unit) { shown.animateTo(1f, if (app.platform.touch) tween(160, easing = Motion.out) else if (move == 0) tween(400, easing = Motion.out) else tween(Motion.MEDIUM, easing = Motion.emphasizedIn)) }
                   Box(Modifier.fillMaxSize().then(if (swipeBack) Modifier.pointerInput(Unit) {
                       val edgeW = 22.dp.toPx()
                       awaitEachGesture {
