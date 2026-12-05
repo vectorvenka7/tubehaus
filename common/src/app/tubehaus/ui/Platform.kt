@@ -219,7 +219,9 @@ interface VideoPlayer {
     /** full screen on a phone: the picture fills the screen, its edges cut (a pinch out), or fits whole (a pinch in) */
     fun setZoom(on: Boolean) {}
     /** read about 20 minutes ahead instead of 5 */
-    fun setReadAhead(long: Boolean) {}
+
+    /** Android GPU frame interpolation; ignored on platforms without Media3 support */
+    fun setSmoothMotion(on: Boolean) {}    fun setReadAhead(long: Boolean) {}
     /** players whose memory for the video can be set exactly (the desktop's mpv) */
     val memoryLimit: Boolean get() = false
     /** that memory in MB; 0 = automatic */
