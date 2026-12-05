@@ -54,6 +54,10 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
+import io.github.ivorisnoob.smoothmotion.media3.SmoothMotion
+import io.github.ivorisnoob.smoothmotion.media3.SmoothMotionConfig
+import io.github.ivorisnoob.smoothmotion.ui.bindSmoothMotion
+import io.github.ivorisnoob.smoothmotion.ui.unbindSmoothMotion
 import app.tubehaus.engine.Caption
 import app.tubehaus.engine.Dash
 import app.tubehaus.engine.Format
@@ -190,6 +194,21 @@ class AndroidPlayer(private val ctx: Context) : VideoPlayer {
                 .build(),
         )
         .build()
+
+    // Install before the first prepare(): Media3 fixes the video effect pipeline at that point.
+    // Keep it installed while disabled so the setting can switch on without rebuilding playback.
+    private val smoothMotion = SmoothMotion.install(
+        exo,
+        ctx,
+        SmoothMotionConfig(
+            enabled = runCatching { ctx.tube.state.store.settings.value.smoothMotion }.getOrDefault(false),
+            maxFps = 60,
+        ),
+    )
+
+    override fun setSmoothMotion(on: Boolean) {
+        smoothMotion.enabled = on
+    }
 
     private var stream: Stream? = null
     private var opts = PlayOptions()
@@ -671,6 +690,7 @@ class AndroidPlayer(private val ctx: Context) : VideoPlayer {
                     setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)   // the thumbnail shows until the first frame
                     resizeMode = if (zoomed) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
                     player = exo
+                    bindSmoothMotion(smoothMotion)
                     // several views at once (the music screen's and one under it, a mini player sliding away): the
                     // picture goes to one surface only, so the biggest one on screen gets it, else that one stood still
                     addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> claim() }
@@ -691,6 +711,7 @@ class AndroidPlayer(private val ctx: Context) : VideoPlayer {
                 v.keepScreenOn = s.playing
             },
             onRelease = { v ->
+                v.unbindSmoothMotion()
                 v.player = null
                 views -= v
                 if (view === v) { view = null; captions = null }
