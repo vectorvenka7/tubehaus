@@ -452,6 +452,12 @@ private fun SettingsRows(
                 set { it.copy(autoplay = b, calm = if (b) false else it.calm) }
             }
         }
+        if (app.platform.name == "android") r.row("player", tr("Smooth motion") + " frame interpolation 30 60 fps") {
+            Toggle(tr("Smooth motion"), tr("Generate intermediate frames for smoother video playback (for example, 30 to 60 FPS). Uses extra GPU power, battery and heat. Works only on supported graphics hardware."), s.smoothMotion) { b ->
+                set { it.copy(smoothMotion = b) }
+                app.platform.player.setSmoothMotion(b)
+            }
+        }
         if (touch) r.row("player", tr("Tap the video to pause")) {
             Toggle(tr("Tap the video to pause"), tr("A tap plays or pauses; the controls show with it"), s.tapToPause) { b -> set { it.copy(tapToPause = b) } }
         }
