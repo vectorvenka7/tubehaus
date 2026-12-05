@@ -217,7 +217,9 @@ data class Settings(
     /** phones: the bottom tabs slide away while scrolling down and come back scrolling up */
     val autoHideNav: Boolean = true,
     /** touch screens: a tap on the video plays or pauses it (else it shows the controls) */
-    val tapToPause: Boolean = false,
+
+    /** Android: GPU frame interpolation from 30/24 fps to the screen rate (off by default) */
+    val smoothMotion: Boolean = false,    val tapToPause: Boolean = false,
     /** read about 20 minutes ahead instead of 5 (more memory) */
     val longBuffer: Boolean = false,
     /** the desktop player's memory for the video in MB, ahead and behind together; 0 = automatic */
